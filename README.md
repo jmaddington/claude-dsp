@@ -1,14 +1,45 @@
 # Claude Code Development Container
 
-A secure, isolated Docker environment for running Claude Code with `--dangerously-skip-permissions` safely. This container provides Ubuntu 24.04 LTS with Python 3.13, Node.js, GCC toolchain, Docker-in-Docker support, and GitHub CLI.
+A Docker environment for running Claude Code with `--dangerously-skip-permissions` in a more isolated context. This container provides Ubuntu 24.04 LTS with Python 3.13, Node.js, GCC toolchain, Docker-in-Docker support, and GitHub CLI.
+
+## ⚠️ CRITICAL SECURITY WARNING ⚠️
+
+**This setup does NOT make `--dangerously-skip-permissions` safe.** It's called "dangerously skip" for a reason.
+
+### Understand the Risks
+
+Docker-in-Docker has significant security implications that are NOT minimal:
+- Container escape vulnerabilities exist and are discovered regularly
+- Privileged mode grants extensive host system access
+- Mounted Docker socket provides full Docker daemon control
+- A compromised container can potentially compromise the host
+
+### This is ONE Layer of Protection
+
+This container provides **one additional layer of isolation**, but:
+- It is NOT a security boundary
+- It does NOT eliminate the risks of `--dangerously-skip-permissions`
+- It should NOT be relied upon as your only protection
+- Claude still has full access to your mounted project directory
+
+### Use at Your Own Risk
+
+By using this setup, you acknowledge:
+- You understand the risks of Docker-in-Docker
+- You understand the risks of `--dangerously-skip-permissions`
+- This is a development convenience, not a security solution
+- You are responsible for reviewing all code changes
+- **Always commit your work before running Claude**
+- **Always review Claude's changes before committing**
 
 ## Why This Container?
 
-Running Claude Code with `--dangerously-skip-permissions` grants extensive filesystem access. This container:
-- **Isolates Claude's access** to only mounted directories
-- **Protects your host system** from unintended modifications
+Despite the warnings above, this container provides benefits:
+- **Isolates Claude's access** to only mounted directories (not your entire home directory)
+- **Reduces accidental damage** to non-project files
 - **Provides a clean development environment** with all common tools
 - **Enables parent directory mounting** when cloned into existing projects
+- **Makes it easier to destroy and recreate** if something goes wrong
 
 ## Features
 
@@ -89,18 +120,21 @@ claude --dangerously-skip-permissions
 claude
 ```
 
-### Why it's "Semi-Safe"
+### Why it's NOT "Safe" - Just "More Isolated"
 
-✅ **Protected**:
-- Your host system files outside the mounted directory are inaccessible
-- Container isolation prevents Claude from modifying system files
+✅ **Some Benefits**:
+- Your host system files outside the mounted directory are less accessible
+- Container isolation provides one additional layer
 - Easy to destroy and recreate if something goes wrong
 
-⚠️ **Still Dangerous**:
-- Claude has full access to files in `/app` (your project directory)
-- Can modify, delete, or create any files in the mounted directory
-- Can run any commands inside the container
-- Has Docker access (Docker-in-Docker) if socket is mounted
+❌ **Still VERY Dangerous**:
+- **Container escape is possible** - Docker-in-Docker has real security vulnerabilities
+- **Privileged mode is powerful** - The container has elevated host access
+- **Claude has full access** to files in `/app` (your project directory)
+- **Can modify, delete, or create** any files in the mounted directory
+- **Can run any commands** inside the container including system commands
+- **Has Docker daemon access** - Can control Docker on the host system
+- **This is NOT a security boundary** - Do not treat it as one
 
 ### Best Practices
 
