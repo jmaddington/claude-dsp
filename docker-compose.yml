@@ -1,0 +1,15 @@
+services:
+  ams-dev-environment:
+    build: .
+    image: ubuntu-python-dind:latest
+    container_name: ams-dev-environment
+    privileged: true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../:/app
+    environment:
+      - TZ=UTC
+    working_dir: /app
+    command: /bin/bash
+    stdin_open: true
+    tty: true
